@@ -1,0 +1,12 @@
+#kij_active[0..8]#
+#1=executed#
+#0=all-zero-weights-skipped#
+0
+0
+0
+0
+0
+1
+0
+0
+0
