@@ -2,3 +2,13 @@ data
 models
 result/
 .ipynb_checkpoints/
+
+
+# Quartus build artifacts
+project/fpga/corelet_*/db/
+project/fpga/corelet_*/incremental_db/
+project/fpga/corelet_*/output_files/*.sof
+project/fpga/corelet_*/output_files/*.pof
+project/fpga/corelet_*/output_files/*.jdi
+project/fpga/corelet_*/output_files/*.sld
+project/fpga/corelet_*/output_files/*.done
