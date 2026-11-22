@@ -83,6 +83,7 @@ module corelet (clk, reset, inst, xmem_q, pmem_q, pmem_d, ymem_q, ymem_d, ofifo_
 
   // write-path SFU: nibble shift-and-add and Y0 + W*dX reconstruction
   genvar i;
+  generate
   for (i=0; i<col; i=i+1) begin : wp_col
     wire signed [psum_bw-1:0] o  = ofifo_out[psum_bw*(i+1)-1:psum_bw*i];
     wire signed [psum_bw-1:0] os = wp_shift4 ? (o <<< 4) : o;
@@ -90,6 +91,7 @@ module corelet (clk, reset, inst, xmem_q, pmem_q, pmem_d, ymem_q, ymem_d, ofifo_
                                    (wp_add_sel == 2'd2) ? ymem_q[psum_bw*(i+1)-1:psum_bw*i] : {psum_bw{1'b0}};
     assign wp_out[psum_bw*(i+1)-1:psum_bw*i] = os + ad;
   end
+  endgenerate
 
   assign pmem_d = sfu_wb ? sfp_out : wp_out;
   assign ymem_d = wp_out;

@@ -23,6 +23,7 @@ module mac_row (clk, out_s, in_w, in_n, valid, inst_w, reset);
   assign z_temp[0]      = (in_w == {bw{1'b0}});   // zero detection once per row, at the west edge
 
   genvar i;
+  generate
   for (i=1; i < col+1 ; i=i+1) begin : col_num
       mac_tile #(.bw(bw), .psum_bw(psum_bw), .ZERO_GATE(ZERO_GATE)) mac_tile_instance (
          .clk(clk),
@@ -38,5 +39,6 @@ module mac_row (clk, out_s, in_w, in_n, valid, inst_w, reset);
 
       assign valid[i-1] = inst_temp[2*i+1];   // inst_e[1] of column i
   end
+  endgenerate
 
 endmodule

@@ -15,6 +15,7 @@ module sfu (clk, reset, in, acc, acc_clr, relu_en, out);
   reg signed [psum_bw-1:0] accum [col-1:0];
 
   genvar i;
+  generate
   for (i=0; i<col; i=i+1) begin : col_num
     wire signed [psum_bw-1:0] in_c = in[psum_bw*(i+1)-1:psum_bw*i];
 
@@ -27,5 +28,6 @@ module sfu (clk, reset, in, acc, acc_clr, relu_en, out);
 
     assign out[psum_bw*(i+1)-1:psum_bw*i] = (relu_en && accum[i][psum_bw-1]) ? {psum_bw{1'b0}} : accum[i];
   end
+  endgenerate
 
 endmodule
