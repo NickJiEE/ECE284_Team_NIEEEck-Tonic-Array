@@ -66,7 +66,7 @@ proc grab {file pattern} {
 set rpt [file join [pwd] output_files]
 puts "\n================ $proj summary ================"
 puts "Fmax, slow corner (Slow 1200mV 100C Model):"
-puts [grab $rpt/$proj.sta.rpt {Slow 1200mV 100C Model Fmax Summary}]
+puts [grab $rpt/$proj.sta.rpt {^; Slow 1200mV 100C Model Fmax Summary}]
 puts "Resources:"
 puts [grab $rpt/$proj.fit.summary {Total logic elements}]
 puts "Power (20% input toggle rate):"

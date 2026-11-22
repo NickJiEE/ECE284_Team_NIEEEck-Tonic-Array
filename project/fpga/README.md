@@ -17,4 +17,5 @@ Each run creates `corelet_<part>_zg<0|1>/` and prints, at the end:
 Notes
 - All data buses are virtual pins (corelet has 456 / 729 signal pins vs ~475 user I/Os); `clk` and `reset` are real pins.
 - The 10 ns clock in `corelet.sdc` is only a target; report the Fmax value.
+- Already compiled? `quartus_sh -t print_summary.tcl part1 1` prints the summary again without recompiling.
 - Pre-checked with Yosys: both corelets synthesize with no latches (~12.2k flip-flops, mostly L0/OFIFO).
