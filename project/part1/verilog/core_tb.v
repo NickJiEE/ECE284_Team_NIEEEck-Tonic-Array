@@ -6,7 +6,12 @@
 //   4. L0 load of activations -> 5. execution
 //   6. OFIFO -> psum SRAM (pmem)
 //   7. SFU accumulation -> pmem[1024+onij]   8. SFU ReLU -> pmem[1536+onij]
+// POWER_VCD: 10 ns clock (100 MHz, as in corelet.sdc) and a VCD of corelet only, for Quartus power analysis
+`ifdef POWER_VCD
+`timescale 10ns/1ns
+`else
 `timescale 1ns/1ps
+`endif
 
 module core_tb;
 
@@ -126,8 +131,13 @@ initial begin
   $fclose(kij_file);
   $display("ZERO_GATE=%0d, active kij passes: %0d / %0d", `ZG, n_active, len_kij);
 
+`ifdef POWER_VCD
+  $dumpfile(`POWER_VCD);
+  $dumpvars(0, core_tb.core_instance.corelet_instance);
+`else
   $dumpfile("core_tb.vcd");
   $dumpvars(0, core_tb);
+`endif
 
   core_reset;
   stage_start = cycle;

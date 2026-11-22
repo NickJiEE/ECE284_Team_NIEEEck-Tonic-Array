@@ -19,3 +19,17 @@ Notes
 - The 10 ns clock in `corelet.sdc` is only a target; report the Fmax value.
 - Already compiled? `quartus_sh -t print_summary.tcl part1 1` prints the summary again without recompiling.
 - Pre-checked with Yosys: both corelets synthesize with no latches (~12.2k flip-flops, mostly L0/OFIFO).
+
+## Power from real switching activity (VCD)
+
+The vectorless estimate assumes every input toggles 20% of the time, so it cannot see that 76% of our
+operands are zero. `power_vcd/` holds switching activity recorded from RTL simulation of the full layer
+(same stimulus for both designs, 100 MHz clock). After the normal compile, run:
+
+```
+quartus_sh -t power_vcd.tcl part1 1     # zero-gating
+quartus_sh -t power_vcd.tcl part1 0     # baseline
+```
+
+Only the power analyzer runs (no recompile). Regenerate the VCDs from `project/part1/sim` with
+`iverilog -g2012 -DZG=1 -DPOWER_VCD='"../../fpga/power_vcd/corelet_part1_zg1.vcd"' -o pw -c ../filelist && vvp pw`.
