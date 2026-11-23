@@ -29,6 +29,8 @@ operands are zero. `power_vcd/` holds switching activity recorded from RTL simul
 ```
 quartus_sh -t power_vcd.tcl part1 1     # zero-gating
 quartus_sh -t power_vcd.tcl part1 0     # baseline
+quartus_sh -t power_vcd.tcl part1 1 kij4   # pruned workload (4 kij + 50%), zero-gating
+quartus_sh -t power_vcd.tcl part1 0 kij4   # pruned workload, baseline
 ```
 
 Only the power analyzer runs (no recompile). Regenerate the VCDs from `project/part1/sim` with
