@@ -84,7 +84,7 @@ Comparison with the 20% vectorless numbers:
 Run: `quartus_sh -t power_vcd.tcl part1 <zero_gate> kij4` (VCD `corelet_part1_zg<n>_kij4_top.vcd`).
 
 | Component (mW) | part1 zg1 (VCD, kij4) | part1 zg0 (VCD, kij4) | zg1 - zg0 |
-|---|---|---|---|
+|---|---|---|---| 
 | Core dynamic | 122.38 | 107.77 | +14.61 (+13.6%) |
 | Core static | 119.66 | 119.64 | +0.02 |
 | I/O | 10.19 | 10.19 | 0 |
