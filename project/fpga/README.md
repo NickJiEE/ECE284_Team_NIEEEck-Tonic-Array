@@ -1,10 +1,10 @@
 # Step 5: mapping corelet onto Cyclone IV GX (EP4CGX150DF31I7AD)
 
-Run on any machine with Quartus Prime 19.1 (Lite is enough; Quartus does not run on macOS):
+Run on any machine with Quartus Prime 20.1 (Lite is enough; Quartus does not run on macOS):
 
 ```
 cd project/fpga
-quartus_sh -t run_quartus.tcl part1 1     # Part 1 corelet with zero-gating PEs (submitted design)
+quartus_sh -t run_quartus.tcl part1 1     # Part 1 corelet with zero-gating PEs
 quartus_sh -t run_quartus.tcl part1 0     # same corelet, baseline PEs (for the +alpha power comparison)
 quartus_sh -t run_quartus.tcl part2 1     # Part 2 corelet (optional)
 ```

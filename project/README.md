@@ -7,13 +7,13 @@
 | `project/part1/sim` | Stimulus and expected outputs for the dense model (`activation_tile0.txt`, `weight_itile0_otile0_kij*.txt`, `psum.txt`, ...) |
 | `project/part1/sim_alpha` | +alpha: vectors for every pruned model, `results.json` (made by `run_alpha.py`) |
 | `project/part2/verilog`, `sim` | Part 2 RTL (signed/unsigned PE mode, write-path SFU, Y0 SRAM bank) and vectors |
-| `project/fpga` | Quartus 19.1 script for Step 5 (`run_quartus.tcl`, see its README) |
+| `project/fpga` | Quartus 20.1 scripts for Step 5 (`run_quartus.tcl`, see its README) |
 | `project/differential_input_batch` | Provided frames X0-X3 |
 
 ## Results
 - Accuracy 92.70% (4b W / 4b A), features[27] squeezed to 8x8 without BN; psum_recovered error 3.6e-7.
 - Part 1 RTL: 0 errors (32 vectors), 1,993 cycles per layer.
-- +alpha: 4 kij + 50% pruning -> 92.65%, -40% cycles, -75% multiplier-output toggles; all models pass in both PE modes.
+- +alpha: 4 kij + 50% pruning -> 92.65%, -40% cycles and -42% energy per layer; all models pass in both PE modes. Zero-gating cuts multiplier switching 31% in simulation but costs about 6% power on the FPGA.
 - Part 2: 5 vs 8 passes, 4,250 vs 6,800 cycles (-37%), Y0 and Y1-Y3 exact (2,816 vectors, 0 errors).
 
 ## Run
