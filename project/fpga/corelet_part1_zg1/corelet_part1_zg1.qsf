@@ -70,6 +70,6 @@ set_global_assignment -name POWER_USE_INPUT_FILES OFF
 set_global_assignment -name POWER_DEFAULT_INPUT_IO_TOGGLE_RATE 20%
 set_global_assignment -name POWER_PRESET_COOLING_SOLUTION "23 MM HEAT SINK WITH 200 LFPM AIRFLOW"
 set_global_assignment -name POWER_BOARD_THERMAL_MODEL "NONE (CONSERVATIVE)"
-set_global_assignment -name POWER_INPUT_FILE_NAME "C:/Users/brenb/class/ece284/VGG16-Systolic-FPGA/project/fpga/power_vcd/corelet_part1_zg1_top.vcd" -section_id pwr_vcd
+set_global_assignment -name POWER_INPUT_FILE_NAME "C:/Users/brenb/class/ece284/VGG16-Systolic-FPGA/project/fpga/power_vcd/corelet_part1_zg1_kij4_top.vcd" -section_id pwr_vcd
 set_instance_assignment -name POWER_READ_INPUT_FILE pwr_vcd -to corelet
 set_global_assignment -name POWER_VCD_FILTER_GLITCHES ON

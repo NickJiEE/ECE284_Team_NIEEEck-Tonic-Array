@@ -68,7 +68,7 @@ foreach variant $variants {
     show $rpt/$proj.pow.summary {Thermal Power|Confidence} 8
     puts "  -- signal matching --"
     section $rpt/$proj.pow.rpt {Power Analyzer Simulation Files Read} 10
-    show $rpt/$proj.pow.rpt {signals? .*(match|not found|from simulation)} 10
+    show $rpt/$proj.pow.rpt {{signals? .*(match|not found|from simulation)}} 10
 }
 
 # leave the project in its normal (vectorless) state

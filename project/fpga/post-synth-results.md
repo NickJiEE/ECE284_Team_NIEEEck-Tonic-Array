@@ -79,6 +79,26 @@ Comparison with the 20% vectorless numbers:
 - Zero-gating still comes out higher than the baseline here, so this estimate does not show a saving from gating. Because three quarters of the signals were not driven by the VCD, it should not be read as proof that gating saves nothing either.
 - Full VCD reports: `power_vcd/*.pow.rpt`. The original 20% reports are kept as `corelet_part1_zg<n>/output_files/*.pow20.rpt` and `*.pow20.summary`, because the VCD run overwrites `pow.rpt` and `pow.summary`.
 
+### Pruned workload (4 kij + 50% pruning), VCD
+
+Run: `quartus_sh -t power_vcd.tcl part1 <zero_gate> kij4` (VCD `corelet_part1_zg<n>_kij4_top.vcd`).
+
+| Component (mW) | part1 zg1 (VCD, kij4) | part1 zg0 (VCD, kij4) | zg1 - zg0 |
+|---|---|---|---|
+| Core dynamic | 122.38 | 107.77 | +14.61 (+13.6%) |
+| Core static | 119.66 | 119.64 | +0.02 |
+| I/O | 10.19 | 10.19 | 0 |
+| **Total** | **252.23** | **237.60** | **+14.63 (+6.2%)** |
+
+| Total power (mW) | Dense VCD | kij4 VCD | Change |
+|---|---|---|---|
+| part1 zg1 | 260.25 | 252.23 | -8.02 (-3.1%) |
+| part1 zg0 | 244.71 | 237.60 | -7.11 (-2.9%) |
+
+- Coverage is the same as the dense runs: 7,922 signals (25.5%, zg1) and 7,818 (25.8%, zg0) got toggle rates from the VCD. Simulation-file table: Unknown 12.7% / Toggle 44.1% (zg1), Unknown 12.8% / Toggle 43.4% (zg0). Confidence is still "Low".
+- Pruning lowers power by about 3% in this estimate; zero-gating is still about 6% above the baseline.
+- Reports: `power_vcd/corelet_part1_zg1_kij4_top.pow.rpt`, `power_vcd/corelet_part1_zg0_kij4_top.pow.rpt`.
+
 ## Notes
 
 - All three runs meet the 100 MHz target (10 ns) at the slowest corner, with positive setup and hold slack.

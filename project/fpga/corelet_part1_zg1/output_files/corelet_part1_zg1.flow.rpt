@@ -1,5 +1,5 @@
 Flow report for corelet_part1_zg1
-Sun Nov 22 10:44:38 2026
+Mon Nov 23 01:31:43 2026
 Quartus Prime Version 20.1.1 Build 720 11/11/2020 SJ Lite Edition
 
 
@@ -41,7 +41,7 @@ https://fpgasoftware.intel.com/eula.
 +----------------------------------------------------------------------------------+
 ; Flow Summary                                                                     ;
 +------------------------------------+---------------------------------------------+
-; Flow Status                        ; Successful - Sun Nov 22 10:44:38 2026       ;
+; Flow Status                        ; Successful - Mon Nov 23 01:31:43 2026       ;
 ; Quartus Prime Version              ; 20.1.1 Build 720 11/11/2020 SJ Lite Edition ;
 ; Revision Name                      ; corelet_part1_zg1                           ;
 ; Top-level Entity Name              ; corelet                                     ;
@@ -101,7 +101,10 @@ https://fpgasoftware.intel.com/eula.
 ; Power Analyzer       ; 00:00:11     ; 1.5                     ; 5273 MB             ; 00:00:13                           ;
 ; Power Analyzer       ; 00:00:11     ; 1.3                     ; 5272 MB             ; 00:00:13                           ;
 ; Power Analyzer       ; 00:00:12     ; 1.3                     ; 5274 MB             ; 00:00:13                           ;
-; Total                ; 00:02:44     ; --                      ; --                  ; 00:05:12                           ;
+; Power Analyzer       ; 00:00:13     ; 1.4                     ; 5271 MB             ; 00:00:13                           ;
+; Power Analyzer       ; 00:00:11     ; 1.4                     ; 5269 MB             ; 00:00:14                           ;
+; Power Analyzer       ; 00:00:12     ; 1.4                     ; 5272 MB             ; 00:00:14                           ;
+; Total                ; 00:03:20     ; --                      ; --                  ; 00:05:53                           ;
 +----------------------+--------------+-------------------------+---------------------+------------------------------------+
 
 
@@ -117,6 +120,9 @@ https://fpgasoftware.intel.com/eula.
 ; Power Analyzer       ; Carson_Laptop    ; Windows 10 ; 10.0       ; x86_64         ;
 ; Power Analyzer       ; Carson_Laptop    ; Windows 10 ; 10.0       ; x86_64         ;
 ; Power Analyzer       ; Carson_Laptop    ; Windows 10 ; 10.0       ; x86_64         ;
+; Power Analyzer       ; Carson_Laptop    ; Windows 10 ; 10.0       ; x86_64         ;
+; Power Analyzer       ; Carson_Laptop    ; Windows 10 ; 10.0       ; x86_64         ;
+; Power Analyzer       ; Carson_Laptop    ; Windows 10 ; 10.0       ; x86_64         ;
 +----------------------+------------------+------------+------------+----------------+
 
 
@@ -127,6 +133,9 @@ quartus_map --read_settings_files=on --write_settings_files=off corelet_part1_zg
 quartus_fit --read_settings_files=off --write_settings_files=off corelet_part1_zg1 -c corelet_part1_zg1
 quartus_asm --read_settings_files=off --write_settings_files=off corelet_part1_zg1 -c corelet_part1_zg1
 quartus_sta corelet_part1_zg1 -c corelet_part1_zg1
+quartus_pow --read_settings_files=on --write_settings_files=off corelet_part1_zg1 -c corelet_part1_zg1
+quartus_pow --read_settings_files=on --write_settings_files=off corelet_part1_zg1 -c corelet_part1_zg1
+quartus_pow --read_settings_files=on --write_settings_files=off corelet_part1_zg1 -c corelet_part1_zg1
 quartus_pow --read_settings_files=on --write_settings_files=off corelet_part1_zg1 -c corelet_part1_zg1
 quartus_pow --read_settings_files=on --write_settings_files=off corelet_part1_zg1 -c corelet_part1_zg1
 quartus_pow --read_settings_files=on --write_settings_files=off corelet_part1_zg1 -c corelet_part1_zg1
