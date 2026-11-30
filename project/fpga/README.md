@@ -33,5 +33,99 @@ quartus_sh -t power_vcd.tcl part1 1 kij4   # pruned workload (4 kij + 50%), zero
 quartus_sh -t power_vcd.tcl part1 0 kij4   # pruned workload, baseline
 ```
 
-Only the power analyzer runs (no recompile). Regenerate the VCDs from `project/part1/sim` with
-`iverilog -g2012 -DZG=1 -DPOWER_VCD='"../../fpga/power_vcd/corelet_part1_zg1.vcd"' -o pw -c ../filelist && vvp pw`.
+Only the power analyzer runs (no recompile). These committed VCDs use the **full 36-vector stream**.
+To regenerate one, run this from `project/part1/sim` (`-DWINDOW=0` is required on this branch):
+`iverilog -g2012 -DZG=1 -DWINDOW=0 -DPOWER_VCD='"../../fpga/power_vcd/corelet_part1_zg1.vcd"' -o pw -c ../filelist && vvp pw`.
+
+## Power with activation windowing (branch `Brendon`)
+
+Windowing streams only 16 of the 36 activation vectors per pass. Its address logic is in the testbench
+(`core_tb.v`), so it is **not synthesized**: `corelet.v` is unchanged, and Step 5 area, Fmax and 20%
+toggle power stay the same. What can be measured is power from the windowed switching activity.
+
+### 1. Regenerate the windowed VCDs if needed (Ubuntu, from the repo root; needs Icarus Verilog and Python 3)
+
+```bash
+cd project/part1/sim
+for zg in 0 1; do
+  for run in "win dense" "kij4win prune_kij4_sp50"; do
+    set -- $run; tag=$1; data=$2
+    out="$(cd ../../fpga/power_vcd && pwd)/corelet_part1_zg${zg}_${tag}_top.vcd"
+    iverilog -g2012 -DZG=$zg -DWINDOW=1 -DPOWER_VCD="\"$out\"" -o /tmp/pw.vvp -c ../filelist
+    echo "== zg$zg $tag"
+    (cd ../sim_alpha/$data && vvp /tmp/pw.vvp | grep -E 'total|error')
+  done
+done
+```
+
+Each run must print `No error detected`, with **1453** total cycles for `win` and **893** for `kij4win`.
+
+Then make `corelet_instance` the top scope, which is what `power_vcd.tcl` expects for tagged runs:
+
+```bash
+cd ../../fpga/power_vcd
+python3 - corelet_part1_zg*win_top.vcd <<'EOF'
+import sys
+for path in sys.argv[1:]:
+    head, end, body = open(path).read().partition('$enddefinitions')
+    if '$scope module core_tb $end' not in head:
+        continue                                   # already converted
+    for scope in ('core_tb', 'core_instance'):
+        head = head.replace('$scope module %s $end\n' % scope, '', 1)
+        i = head.rindex('$upscope $end\n')
+        head = head[:i] + head[i + len('$upscope $end\n'):]
+    open(path, 'w', newline='\n').write(head + end + body)
+EOF
+cd ../../..
+```
+
+### 2. Get the VCDs on the Quartus machine
+
+The four `corelet_part1_zg*win_top.vcd` files are committed in `project/fpga/power_vcd/`, so check out
+`Brendon` and pull. Step 1 is only needed to regenerate them, for example after changing the RTL,
+testbench or test vectors.
+
+### 3. Run the power analyzer (Quartus 20.1, from `project/fpga`)
+
+```
+quartus_sh -t power_vcd.tcl part1 1 win        # dense, zero-gating
+quartus_sh -t power_vcd.tcl part1 0 win        # dense, baseline
+quartus_sh -t power_vcd.tcl part1 1 kij4win    # pruned, zero-gating
+quartus_sh -t power_vcd.tcl part1 0 kij4win    # pruned, baseline
+```
+
+If it reports `Compile first`, or the analyzer fails because the compile database is missing, compile and retry:
+`quartus_sh -t run_quartus.tcl part1 1` and `quartus_sh -t run_quartus.tcl part1 0`.
+
+### 4. Compute energy per layer
+
+Energy (uJ) = total power (mW) x cycles x 10 ns / 1000, at 100 MHz.
+
+| PEs | Layer | Stream | Cycles | VCD power (mW) | Energy (uJ) |
+|---|---|---|---|---|---|
+| Baseline | Dense | full | 1993 | 244.71 | 4.88 |
+| Baseline | Dense | windowed | 1453 | to measure | to measure |
+| Baseline | Pruned | full | 1193 | 237.60 | 2.83 |
+| Baseline | Pruned | windowed | 893 | to measure | to measure |
+| Zero-gating | Dense | full | 1993 | 260.25 | 5.19 |
+| Zero-gating | Dense | windowed | 1453 | to measure | to measure |
+| Zero-gating | Pruned | full | 1193 | 252.23 | 3.01 |
+| Zero-gating | Pruned | windowed | 893 | to measure | to measure |
+
+### Cautions
+
+- **Do not overwrite the full-stream VCDs.** Windowing is on by default on this branch, so any VCD command
+  without `-DWINDOW=0` records windowed activity. Keep the `win` / `kij4win` names for windowed files.
+- **Energy does not have to scale with cycles.** Windowing removes work but may change the average power
+  per cycle, so measure it before claiming a saving.
+- **Low confidence.** Earlier VCD runs gave toggle rates to only about 25% of signals and Quartus rated
+  confidence "Low". Check the signal-matching lines of each new run and report them with the power.
+- **Simulator version.** A newer Icarus Verilog may also record parameters and generate indices, which the
+  committed VCDs lack. In a check of the dense full-stream run (zero-gating), every signal in the committed
+  VCD had the same number of changes in the new one; the extra entries changed only once, at the start.
+  Quartus match percentages may still differ.
+- **Corelet only.** The estimate excludes the SRAMs and any controller. The windowed address generator has
+  not been built, so its area, timing and power are unknown.
+- **Reports get overwritten.** Each power run replaces `output_files/<proj>.pow.rpt` and `.pow.summary`
+  (a copy goes to `power_vcd/<name>.pow.rpt`), and recompiling replaces the other reports. The saved
+  `.pow20.*` files hold the 20% toggle results. Check `git status` and commit only what you mean to keep.
