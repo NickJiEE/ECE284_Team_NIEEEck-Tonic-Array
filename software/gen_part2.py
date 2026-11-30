@@ -1,5 +1,6 @@
 # Part 2: differential input processing for video frames -- stimulus, golden outputs and accuracy analysis.
-#   X0..X3 : 2048 UNSIGNED 8-bit values each (0..255, course update of Nov 23), read as 256 pixel vectors x 8 channels
+#   X0..X3 : 2048 UNSIGNED 8-bit values each (0..255, course update of Nov 23), shape [8, 16, 16] (C, H, W) channel-first,
+#            read as 256 pixel vectors x 8 channels
 #            (value k -> vector k // 8, channel k % 8).
 #   W      : 8x8 4-bit weights = centre tap (kij=4) of the trained squeezed layer features[27]
 #            (Part 1 dense model), loaded into the PEs once.
@@ -22,7 +23,8 @@ args = p.parse_args()
 os.makedirs(args.out, exist_ok=True)
 
 ROW = COL = 8
-X = [np.loadtxt(os.path.join(args.frames, 'X%d.txt' % i), dtype=np.int64).reshape(-1, ROW) for i in range(4)]  # [256, 8]
+# files are [C=8, H=16, W=16] channel-first, row-major -> one 8-channel vector per pixel t = 16*h + w
+X = [np.loadtxt(os.path.join(args.frames, 'X%d.txt' % i), dtype=np.int64).reshape(ROW, -1).T.copy() for i in range(4)]  # [256, 8]
 N = X[0].shape[0]
 w_int = torch.load(args.w, weights_only=False)['w_int']
 W = w_int[:, :, args.kij // 3, args.kij % 3].numpy().astype(np.int64)    # [out c, in r]

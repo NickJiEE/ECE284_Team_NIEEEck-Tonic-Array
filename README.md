@@ -15,7 +15,7 @@ A 4-bit quantized VGG16 runs one layer on an 8x8 weight-stationary systolic arra
 | Power, 20% toggle rate | 314.50 mW baseline, 335.69 mW zero-gating |
 | Power, switching activity from simulation | 244.71 mW baseline, 260.25 mW zero-gating |
 | +alpha (4 kij + 50% pruning) | 92.65% accuracy, −40% cycles, −42% energy per layer |
-| Part 2 (differential frames) | 5 passes instead of 8, 4,250 vs 6,800 cycles (−37%). Unsigned frames: X0 nibbles zero-extended, ΔX saturated to 4 bits; hardware matches the golden Y0 and Y1–Y3 exactly. Error vs full-precision W×Xi and saturation %: **pending regeneration with the updated X0–X3 files** |
+| Part 2 (differential frames) | 5 passes instead of 8, 4,250 vs 6,800 cycles (−37%). Unsigned 8-bit frames (X0 nibbles zero-extended, ΔX = sat4(Xi − X0)): all ΔX lie in [−7, 7], so 0% saturation and Y1–Y3 equal the full-precision W×Xi exactly. 0 errors on 2,048 checked vectors |
 
 Quartus Prime 20.1.1 Lite, device EP4CGX150DF31I7AD. Full Quartus numbers are in [`project/fpga/post-synth-results.md`](project/fpga/post-synth-results.md).
 
