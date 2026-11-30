@@ -2,11 +2,15 @@
 // Part 2: differential input processing for video frames on the 8x8 weight-stationary array.
 //   W (8x8, 4b) is loaded into the PEs ONCE and kept for every pass.
 //   Differential method (5 passes):
-//     X0_hi pass (signed)   : pmem[1792+t]  = (W*X0_hi) << 4
+//     X0_hi pass (unsigned) : pmem[1792+t]  = (W*X0_hi) << 4
 //     X0_lo pass (unsigned) : ymem[t]       = W*X0_lo + pmem[1792+t]          = Y0
 //     dX_i pass  (signed)   : pmem[256(i-1)+t] = W*dX_i + ymem[t]             = Y_i     (i = 1..3)
 //   Conventional method (8 passes, for comparison): hi + lo pass for every frame X_i -> ymem[256(i+1)+t]
-//   dX_i = X_i - X0 is computed by the host (Python), emulating the host/DRAM side.
+//   Frames are unsigned 8-bit (course update of Nov 23): both X0 nibbles are unsigned 0..15 (act_signed = 0),
+//   dX_i = sat4(X_i - X0) in [-8, 7] is signed (act_signed = 1).
+//   dX_i = X_i - X0 is computed and saturated by the host (Python), emulating the host/DRAM side.
+//   Pass/fail is exact equality with the golden files (y0.txt, y*_recon.txt, y*_ref.txt for the conventional
+//   method). Y_i recon vs the full-precision W*X_i is only measured (saturation error), not counted as an error.
 // Each pass streams 256 vectors in 4 chunks of 64 (L0 / OFIFO depth 64).
 `timescale 1ns/1ps
 
@@ -178,6 +182,32 @@ task check(input [8*24:1] name, input bank, input integer base, input [8*40:1] f
   end
 endtask
 
+// error of the reconstructed Y_i in pmem against the full-precision reference W*X_i (per 16b element)
+task measure(input [8*24:1] name, input integer base, input [8*40:1] file, input integer n);
+  integer j, d, max_err, n_exact;
+  real    sse;
+  reg [col*psum_bw-1:0] got;
+  reg signed [psum_bw-1:0] eg, ea;
+  begin
+  max_err = 0; n_exact = 0; sse = 0.0;
+  fd = $fopen(file, "r");
+  skip_header(fd);
+  for (t=0; t<n; t=t+1) begin
+    scan = $fscanf(fd, "%128b", answer);
+    got = core_instance.pmem_instance.memory[base+t];
+    for (j=0; j<col; j=j+1) begin
+      eg = got[psum_bw*j +: psum_bw]; ea = answer[psum_bw*j +: psum_bw];
+      d = eg - ea; if (d < 0) d = -d;
+      if (d > max_err) max_err = d;
+      if (d == 0) n_exact = n_exact + 1;
+      sse = sse + d*d;
+    end
+  end
+  $fclose(fd);
+  $display("  %-26s : max |err| %0d, MSE %0.3f, exact elements %0d / %0d", name, max_err, sse/(n*col), n_exact, n*col);
+  end
+endtask
+
 task stats_report(input [8*24:1] name); begin
 `ifdef TOGGLE_STATS
   $display("  [stats] %-14s zero-operand MACs %0d/%0d (%0d%%), mult-in toggles %0d, mult-out toggles %0d",
@@ -214,7 +244,7 @@ initial begin
   load_xmem("dx3.txt",   1024, n_vec);
   cyc_host_diff = cycle - pass_start;
   cyc_diff = cycle;
-  run_pass("X0 high nibble",   0,    1, 1, 2'd0, 0,       0, SCRATCH);  stats_report("X0_hi");
+  run_pass("X0 high nibble",   0,    0, 1, 2'd0, 0,       0, SCRATCH);  stats_report("X0_hi");
   run_pass("X0 low nibble",    256,  0, 0, 2'd1, SCRATCH, 1, 0);        stats_report("X0_lo");
   run_pass("dX1",              512,  1, 0, 2'd2, 0,       0, 0);        stats_report("dX1");
   run_pass("dX2",              768,  1, 0, 2'd2, 0,       0, 256);      stats_report("dX2");
@@ -227,9 +257,10 @@ initial begin
   check("Y1 recon (pmem)",     0, 0,   "y1_recon.txt", n_vec);
   check("Y2 recon (pmem)",     0, 256, "y2_recon.txt", n_vec);
   check("Y3 recon (pmem)",     0, 512, "y3_recon.txt", n_vec);
-  check("Y1 recon vs W*X1",    0, 0,   "y1_ref.txt",   n_vec);
-  check("Y2 recon vs W*X2",    0, 256, "y2_ref.txt",   n_vec);
-  check("Y3 recon vs W*X3",    0, 512, "y3_ref.txt",   n_vec);
+  $display("############ Reconstruction error vs full-precision W*X_i (measured, not a pass/fail check) ############");
+  measure("Y1 recon vs W*X1", 0,   "y1_ref.txt", n_vec);
+  measure("Y2 recon vs W*X2", 256, "y2_ref.txt", n_vec);
+  measure("Y3 recon vs W*X3", 512, "y3_ref.txt", n_vec);
 
   /////// conventional method (same loaded W) ///////
   $display("############ Conventional method ############");
@@ -240,7 +271,7 @@ initial begin
     $sformat(fname, "x%0d_lo.txt", i); load_xmem(fname, 1536, n_vec);
     cyc_host_conv = cyc_host_conv + cycle - pass_start;
     conv_t0 = cycle;
-    run_pass("X_i high nibble", 1280, 1, 1, 2'd0, 0,       0, SCRATCH);          stats_report("X_i hi");
+    run_pass("X_i high nibble", 1280, 0, 1, 2'd0, 0,       0, SCRATCH);          stats_report("X_i hi");
     run_pass("X_i low nibble",  1536, 0, 0, 2'd1, SCRATCH, 1, 256*(i+1));        stats_report("X_i lo");
     cyc_conv = cyc_conv + cycle - conv_t0;
   end

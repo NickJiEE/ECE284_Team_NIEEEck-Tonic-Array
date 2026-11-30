@@ -11,7 +11,7 @@ Runs (`quartus_sh -t run_quartus.tcl <part> <zero_gate>`):
 |---|---|
 | `part1 1` | Part 1 corelet, zero-gating PEs (submitted design) |
 | `part1 0` | Part 1 corelet, baseline PEs |
-| `part2 1` | Part 2 corelet (signed mode + Y0 write-path SFU) |
+| `part2 1` | Part 2 corelet (signed/unsigned PE mode + Y0 write-path SFU) |
 
 ## Final numbers
 

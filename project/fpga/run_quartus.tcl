@@ -1,11 +1,12 @@
-# Part 1 Step 5: map corelet.v onto Cyclone IV GX EP4CGX150DF31I7AD with Quartus Prime 19.1.
+# Part 1 Step 5: map corelet.v onto Cyclone IV GX EP4CGX150DF31I7AD (course spec: Quartus Prime 19.1).
+# NOTE: the results in post-synth-results.md were produced with Quartus Prime 20.1.1 Lite, not 19.1.
 # Runs synthesis, place & route, timing analysis (slow corner) and power analysis (20% input toggle rate),
 # then prints Fmax and power.
 #
 # Usage (from this folder, on any machine with Quartus 19.1 Lite/Standard):
 #   quartus_sh -t run_quartus.tcl part1 1     # Part 1 corelet, zero-gating PEs (+alpha)
 #   quartus_sh -t run_quartus.tcl part1 0     # Part 1 corelet, baseline PEs
-#   quartus_sh -t run_quartus.tcl part2 1     # Part 2 corelet (signed mode + Y0 write-path SFU)
+#   quartus_sh -t run_quartus.tcl part2 1     # Part 2 corelet (signed/unsigned PE mode + Y0 write-path SFU)
 # Windows GUI: Tools > Tcl Scripts..., or the Tcl console: source run_quartus.tcl (edits argv defaults below).
 #
 # corelet has 456 (Part 1) / 729 (Part 2) signal pins; the package has ~475 user I/Os, so all data buses

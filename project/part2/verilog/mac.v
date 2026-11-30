@@ -1,7 +1,7 @@
 // Created by prof. Mingu Kang @VVIP Lab in UCSD ECE department
 // Please do not spread this code without permission 
-// Part 2: act_signed = 1 -> activation is 4-bit two's complement (X0 high nibble, delta-X)
-//         act_signed = 0 -> activation is 4-bit unsigned (X0 low nibble, Part 1 ReLU activations)
+// Part 2: act_signed = 1 -> activation is 4-bit two's complement (delta-X)
+//         act_signed = 0 -> activation is 4-bit unsigned (X0 high and low nibbles, Part 1 ReLU activations)
 module mac (out, a, b, c, act_signed);
 
 parameter bw = 4;

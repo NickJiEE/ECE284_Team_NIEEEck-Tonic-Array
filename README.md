@@ -15,7 +15,7 @@ A 4-bit quantized VGG16 runs one layer on an 8x8 weight-stationary systolic arra
 | Power, 20% toggle rate | 314.50 mW baseline, 335.69 mW zero-gating |
 | Power, switching activity from simulation | 244.71 mW baseline, 260.25 mW zero-gating |
 | +alpha (4 kij + 50% pruning) | 92.65% accuracy, −40% cycles, −42% energy per layer |
-| Part 2 (differential frames) | 5 passes instead of 8, 4,250 vs 6,800 cycles (−37%), 0 errors on 2,816 outputs |
+| Part 2 (differential frames) | 5 passes instead of 8, 4,250 vs 6,800 cycles (−37%). Unsigned frames: X0 nibbles zero-extended, ΔX saturated to 4 bits; hardware matches the golden Y0 and Y1–Y3 exactly. Error vs full-precision W×Xi and saturation %: **pending regeneration with the updated X0–X3 files** |
 
 Quartus Prime 20.1.1 Lite, device EP4CGX150DF31I7AD. Full Quartus numbers are in [`project/fpga/post-synth-results.md`](project/fpga/post-synth-results.md).
 
@@ -40,7 +40,7 @@ We cut wasted work at two levels and measured both.
 | `project/part1/sim_alpha`, `run_alpha.py` | Vectors for every pruned model and `results.json` (accuracy, cycles, toggles) |
 | `project/part2/verilog`, `sim` | Part 2 RTL (signed/unsigned PE mode, write-path SFU, Y0 SRAM bank) and vectors |
 | `project/fpga` | Quartus scripts, VCD power flow, reports; see its [README](project/fpga/README.md) |
-| `project/differential_input_batch` | Provided frames X0–X3 |
+| `project/differential_input_batch` | Provided frames X0–X3 (must be the updated unsigned 8-bit files; `gen_part2.py` rejects the old signed ones) |
 
 ## How to run
 
