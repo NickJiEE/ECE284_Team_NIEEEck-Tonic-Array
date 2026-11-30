@@ -1,7 +1,7 @@
 // core: corelet + activation/weight SRAM (xmem, 32b x 2048) + psum SRAM (pmem, 128b x 2048).
 //   xmem  [0    .. 35  ] : padded input activations (nij = 0..35)
 //   xmem  [1024 .. 1031] : weights of the current kij (one word per output column)
-//   pmem  [kij*36 + nij] : raw psums from OFIFO
+//   pmem  [kij*n + v    ] : raw psums from OFIFO (n = vectors per pass: 16 windowed, 36 full)
 //   pmem  [1024 + onij ] : accumulated psums (SFU)
 //   pmem  [1536 + onij ] : ReLU outputs (SFU)
 module core (clk, inst, ofifo_valid, D_xmem, sfp_out, reset);

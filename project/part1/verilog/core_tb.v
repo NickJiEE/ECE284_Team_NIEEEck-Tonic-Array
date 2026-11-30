@@ -5,6 +5,8 @@
 //   2. L0 load of weights -> 3. kernel load into PEs
 //   4. L0 load of activations -> 5. execution
 //   6. OFIFO -> psum SRAM (pmem)
+// +alpha (WINDOW=1, default): a kernel position only uses the 4x4 window of the padded input that
+//   starts at (ky, kx), so each pass streams those 16 vectors instead of all 36. -DWINDOW=0 = all 36.
 //   7. SFU accumulation -> pmem[1024+onij]   8. SFU ReLU -> pmem[1536+onij]
 // POWER_VCD: 10 ns clock (100 MHz, as in corelet.sdc) and a VCD of corelet only, for Quartus power analysis
 `ifdef POWER_VCD
@@ -23,6 +25,9 @@ parameter col      = 8;
 parameter row      = 8;
 parameter len_nij  = 36;
 parameter inst_bw  = 37;
+parameter len_k    = 3;    // kernel width / height
+parameter len_o    = 4;    // output feature map width / height
+parameter len_p    = 6;    // padded input width / height
 
 parameter ACC_BASE  = 1024;   // accumulated psum region in pmem
 parameter RELU_BASE = 1536;   // ReLU output region in pmem
@@ -61,6 +66,10 @@ integer cycle, stage_start;
 `ifndef ZG
 `define ZG 1
 `endif
+`ifndef WINDOW
+`define WINDOW 1
+`endif
+parameter len_pass = (`WINDOW != 0) ? len_onij : len_nij;   // vectors streamed per kij
 integer kij_file, kij_scan_file, n_active;
 reg kij_active [0:len_kij-1];
 reg [31:0] kij_flag;
@@ -105,6 +114,13 @@ end endtask
 task core_reset; begin
   reset = 1; idle(10); reset = 0; idle(2);
 end endtask
+// xmem address of the v-th activation vector of a pass (padded input is stored row by row)
+function [10:0] act_addr(input integer k, input integer v);
+  if (`WINDOW != 0)
+    act_addr = (v / len_o + k / len_k) * len_p + (v % len_o + k % len_k);
+  else
+    act_addr = v;
+endfunction
 task report_stage(input [8*40:1] name); begin
   $display("  [cycles] %0s : %0d", name, cycle - stage_start);
   stage_start = cycle;
@@ -129,7 +145,8 @@ initial begin
     n_active = n_active + kij_flag[0];
   end
   $fclose(kij_file);
-  $display("ZERO_GATE=%0d, active kij passes: %0d / %0d", `ZG, n_active, len_kij);
+  $display("ZERO_GATE=%0d, WINDOW=%0d (%0d vectors per pass), active kij passes: %0d / %0d",
+           `ZG, `WINDOW, len_pass, n_active, len_kij);
 
 `ifdef POWER_VCD
   $dumpfile(`POWER_VCD);
@@ -191,9 +208,9 @@ initial begin
     idle(row + col + 2);
 
     /////// 4. Activation data writing to L0 ///////
-    for (t=0; t<len_nij+1; t=t+1) begin
-      if (t<len_nij) begin CEN_xmem = 0; WEN_xmem = 1; A_xmem = t; end
-      else           begin CEN_xmem = 1; WEN_xmem = 1; end
+    for (t=0; t<len_pass+1; t=t+1) begin
+      if (t<len_pass) begin CEN_xmem = 0; WEN_xmem = 1; A_xmem = act_addr(kij, t); end
+      else            begin CEN_xmem = 1; WEN_xmem = 1; end
       l0_wr = (t>0);
       tick;
     end
@@ -201,7 +218,7 @@ initial begin
 
     /////// 5. Execution ///////
     stats_on = 1;          // switching statistics cover the execution window (load phase is identical)
-    for (t=0; t<len_nij; t=t+1) begin
+    for (t=0; t<len_pass; t=t+1) begin
       l0_rd = 1; execute = 1;
       tick;
     end
@@ -209,10 +226,10 @@ initial begin
     idle(row + col + 2);   // drain the array into OFIFO
     stats_on = 0;
 
-    /////// 6. OFIFO read -> psum SRAM (pmem[kij*36 + nij]) ///////
+    /////// 6. OFIFO read -> psum SRAM (pmem[kij*len_pass + v]) ///////
     if (!ofifo_valid) begin $display("ERROR: OFIFO empty after execution (kij=%0d)", kij); error = error + 1; end
-    for (t=0; t<len_nij; t=t+1) begin
-      ofifo_rd = 1; CEN_pmem = 0; WEN_pmem = 0; A_pmem = kij*len_nij + t;
+    for (t=0; t<len_pass; t=t+1) begin
+      ofifo_rd = 1; CEN_pmem = 0; WEN_pmem = 0; A_pmem = kij*len_pass + t;
       tick;
     end
     ofifo_rd = 0; CEN_pmem = 1; WEN_pmem = 1; A_pmem = 0;
@@ -220,13 +237,23 @@ initial begin
   end  // kij loop
   report_stage("9x(wload+exec+ofifo->pmem)");
   if ($test$plusargs("debug"))
-    for (t=0; t<len_kij*len_nij; t=t+1) $display("DBG pmem[%0d] %h", t, core_instance.pmem_instance.memory[t]);
+    for (t=0; t<len_kij*len_pass; t=t+1) $display("DBG pmem[%0d] %h", t, core_instance.pmem_instance.memory[t]);
 
   /////// 7. Accumulation in SFU, store back to pmem[1024+onij] ///////
-  acc_file = $fopen("acc_address.txt", "r");
-  skip_header(acc_file);
-  for (t=0; t<len_onij*n_active; t=t+1) acc_scan_file = $fscanf(acc_file, "%11b", acc_addr[t]);
-  $fclose(acc_file);
+  if (`WINDOW != 0) begin
+    // windowed pass: the psum of output o is vector o of every pass
+    j = 0;
+    for (i=0; i<len_onij; i=i+1)
+      for (kij=0; kij<len_kij; kij=kij+1) if (kij_active[kij]) begin
+        acc_addr[j] = kij*len_pass + i;
+        j = j + 1;
+      end
+  end else begin
+    acc_file = $fopen("acc_address.txt", "r");
+    skip_header(acc_file);
+    for (t=0; t<len_onij*n_active; t=t+1) acc_scan_file = $fscanf(acc_file, "%11b", acc_addr[t]);
+    $fclose(acc_file);
+  end
   if ($test$plusargs("debug")) $display("DBG acc_addr %0d %0d %0d", acc_addr[0], acc_addr[1], acc_addr[9]);
 
   out_file = $fopen("psum_noRelu.txt", "r");
