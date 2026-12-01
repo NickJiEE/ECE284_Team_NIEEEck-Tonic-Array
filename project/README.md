@@ -13,7 +13,7 @@
 ## Results
 - Accuracy 92.70% (4b W / 4b A), features[27] squeezed to 8x8 without BN; psum_recovered error 3.6e-7.
 - Part 1 RTL: 0 errors (32 vectors), 1,993 cycles per layer.
-- +alpha: 4 kij + 50% pruning -> 92.65%, -40% cycles and -42% energy per layer; all models pass in both PE modes. Zero-gating cuts multiplier switching 31% in simulation but costs about 6% power on the FPGA.
+- +alpha: 4 kij + 50% pruning -> 92.65% (3 seeds: 92.51-92.58% last-10-epoch mean vs 92.61% for unpruned fine-tuning, about 0.1% cost), -40% cycles and -42% energy per layer; all models pass in both PE modes. Zero-gating cuts multiplier switching 31% in simulation but costs about 6% power on the FPGA.
 - Part 2: 5 vs 8 passes, 4,250 vs 6,800 cycles (-37%). Frames are unsigned 8-bit: both X0 nibble passes zero-extend (act_signed = 0), the dX passes sign-extend, dX = sat4(X_i - X0) in [-8, 7]. With the updated frames all dX lie in [-7, 7]: 0% saturation, Y1-Y3 equal full-precision W*X_i (max |err| 0), 22-24% of dX are zero. 0 errors on 2,048 checked vectors (Y0, Y1-Y3 recon, Y0-Y3 conventional).
 
 ## Run

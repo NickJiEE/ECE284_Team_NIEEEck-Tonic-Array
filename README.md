@@ -23,7 +23,7 @@ Quartus Prime 20.1.1 Lite, device EP4CGX150DF31I7AD. Full Quartus numbers are in
 
 We cut wasted work at two levels and measured both.
 
-- **Pruning with pass skipping (the gain).** Each kernel position (kij) is one 184-cycle pass, of which only 36 cycles compute. `prune_finetune.py` zeroes whole kernel positions plus 50% of the remaining weights and fine-tunes. The testbench skips any kij whose 8x8 weight tile is all zero (`kij_active.txt`), saving 200 cycles each. At 4 pruned positions: 40% fewer cycles and 42% less energy per layer, at 92.65% accuracy.
+- **Pruning with pass skipping (the gain).** Each kernel position (kij) is one 184-cycle pass, of which only 36 cycles compute. `prune_finetune.py` zeroes whole kernel positions plus 50% of the remaining weights and fine-tunes. The testbench skips any kij whose 8x8 weight tile is all zero (`kij_active.txt`), saving 200 cycles each. At 4 pruned positions: 40% fewer cycles and 42% less energy per layer, at 92.65% accuracy. Three fine-tuning seeds give 92.51-92.58% (mean of the last 10 epochs) versus 92.61% for the same 40-epoch fine-tuning without pruning, so the cost is about 0.1%, within epoch-to-epoch noise (about ±0.1%). Reported accuracies are the best test-set epoch (no separate validation split), which flatters every configuration by about 0.1%.
 - **Zero-gating PE (built and measured, an ASIC technique).** With `ZERO_GATE=1`, a zero activation sends only a 1-bit flag east, and a zero weight isolates the multiplier. The psum passes straight through. This cuts multiplier switching by 31% in simulation. On the FPGA, though, it costs about 6% more power and 7% Fmax, because a 4-bit multiplier is tiny there and registers can't be clock-gated.
 
 ## Repository layout
