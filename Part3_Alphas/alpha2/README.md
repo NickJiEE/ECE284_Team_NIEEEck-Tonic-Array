@@ -1,5 +1,9 @@
 # alpha2
 
+Draft Tiny Tapeout ASIC port. Implementation, cocotb tests, metadata and detailed instructions are under hardware/asic. This is an RTL-only draft, not a hardened chip.
+
+# alpha2
+
 Replace this file with a short description of your second alpha. Delete this folder if you have only one alpha.
 
 Describe it with:

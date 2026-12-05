@@ -17,7 +17,7 @@ A 4-bit quantized VGG16 runs one layer on an 8x8 weight-stationary systolic arra
 | +alpha (4 kij + 50% pruning) | 92.65% accuracy, −40% cycles, −42% energy per layer |
 | Part 2 (differential frames) | 5 passes instead of 8, 4,250 vs 6,800 cycles (−37%). Unsigned 8-bit frames (X0 nibbles zero-extended, ΔX = sat4(Xi − X0)): all ΔX lie in [−7, 7], so 0% saturation and Y1–Y3 equal the full-precision W×Xi exactly. 0 errors on 2,048 checked vectors |
 
-Quartus Prime 20.1.1 Lite, device EP4CGX150DF31I7AD. Full Quartus numbers are in [`project/fpga/post-synth-results.md`](project/fpga/post-synth-results.md).
+Quartus Prime 20.1.1 Lite, device EP4CGX150DF31I7AD. Full Quartus numbers are in [`Part4_docs/fpga/post-synth-results.md`](Part4_docs/fpga/post-synth-results.md).
 
 ## Our +alpha
 
@@ -30,49 +30,66 @@ We cut wasted work at two levels and measured both.
 
 | Path | Contents |
 |---|---|
-| `software/models/vgg_quant.py` | `VGG16_quant_squeeze` model; `quant_layer.py` applies an optional pruning mask |
-| `software/train_squeeze.py` | QAT training (use `--lr 0.02 --seed 1`; `--resume` continues a run) |
-| `software/export_squeeze.py` | psum_recovered check and Part 1 test vectors (TF32 disabled) |
-| `software/prune_finetune.py` | kij and unstructured pruning, then fine-tuning |
-| `software/gen_part2.py` | Part 2 stimulus and expected outputs |
-| `project/part1/verilog` | `core.v` (corelet + SRAMs), `corelet.v` (L0, 8x8 MAC array, OFIFO, SFU), `core_tb.v` |
-| `project/part1/sim` | Dense-model vectors and expected `psum.txt` |
-| `project/part1/sim_alpha`, `run_alpha.py` | Vectors for every pruned model and `results.json` (accuracy, cycles, toggles) |
-| `project/part2/verilog`, `sim` | Part 2 RTL (signed/unsigned PE mode, write-path SFU, Y0 SRAM bank) and vectors |
-| `project/fpga` | Quartus scripts, VCD power flow, reports; see its [README](project/fpga/README.md) |
-| `project/differential_input_batch` | Provided frames X0–X3 (must be the updated unsigned 8-bit files; `gen_part2.py` rejects the old signed ones) |
+| `Part1_Vanilla/software/models/vgg_quant.py` | `VGG16_quant_squeeze` model; `quant_layer.py` applies an optional pruning mask |
+| `Part1_Vanilla/software/train_squeeze.py` | QAT training (use `--lr 0.02 --seed 1`; `--resume` continues a run) |
+| `Part1_Vanilla/software/export_squeeze.py` | psum_recovered check and Part 1 test vectors (TF32 disabled) |
+| `Part3_Alphas/alpha1/software/prune_finetune.py` | kij and unstructured pruning, then fine-tuning |
+| `Part2_Diff_Processing/sim/gen_part2.py` | Part 2 stimulus and expected outputs |
+| `Part1_Vanilla/hardware/verilog` | `core.v` (corelet + SRAMs), `corelet.v` (L0, 8x8 MAC array, OFIFO, SFU), `core_tb.v` |
+| `Part1_Vanilla/hardware/sim` | Dense-model vectors and expected `psum.txt` |
+| `Part3_Alphas/alpha1/hardware/sim_alpha`, `run_alpha.py` | Vectors for every pruned model and `results.json` (accuracy, cycles, toggles) |
+| `Part2_Diff_Processing/verilog`, `sim` | Part 2 RTL (signed/unsigned PE mode, write-path SFU, Y0 SRAM bank) and vectors |
+| `Part4_docs/fpga` | Quartus scripts, VCD power flow, reports; see its [README](Part4_docs/fpga/README.md) |
+| `Part2_Diff_Processing/sim/frames` | Provided frames X0–X3 (must be the updated unsigned 8-bit files; `gen_part2.py` rejects the old signed ones) |
 
 ## How to run
 
-**Simulation** (Icarus Verilog):
+Run each command block from the repository root unless stated otherwise.
 
+Baseline simulation:
 ```
-cd project/part1/sim
-iverilog -g2012 -o compiled -c ../filelist && vvp compiled               # zero-gating PEs (default)
-iverilog -g2012 -DZG=0 -o compiled -c ../filelist && vvp compiled        # baseline PEs
-#   add -DTOGGLE_STATS to print multiplier switching counts
-
-cd project/part1 && python3 run_alpha.py      # every pruned model, both PE types
-
-cd project/part2/sim
-iverilog -g2012 -o compiled -c ../filelist && vvp compiled
+cd Part1_Vanilla/hardware/sim
+iverilog -g2012 -o compiled -c filelist
+vvp compiled
 ```
-
-**Regenerate vectors** (from `software/`, needs a trained checkpoint):
-
+Differential simulation:
 ```
-python export_squeeze.py --ckpt result/vgg16_quant_squeeze_lr002/model_best.pth.tar --out ../project/part1/sim
+cd Part2_Diff_Processing/sim
+iverilog -g2012 -o compiled -c filelist
+vvp compiled
+```
+Alpha experiments (requires trained checkpoints):
+```
+cd Part3_Alphas/alpha1/hardware
+python run_alpha.py
+```
+Regenerate baseline vectors:
+```
+cd Part1_Vanilla/software
+python export_squeeze.py --ckpt result/vgg16_quant_squeeze_lr002/model_best.pth.tar --out ../hardware/sim
+```
+Regenerate differential vectors:
+```
+cd Part2_Diff_Processing/sim
 python gen_part2.py
 ```
-
-**FPGA** (Windows or Linux with Quartus):
-
+FPGA flow:
 ```
-cd project/fpga
-quartus_sh -t run_quartus.tcl part1 0      # baseline PEs
-quartus_sh -t run_quartus.tcl part1 1      # zero-gating PEs
-quartus_sh -t power_vcd.tcl part1 0        # power from simulated switching activity
-quartus_sh -t power_vcd.tcl part1 0 kij4   # same, pruned layer
+cd Part4_docs/fpga
+quartus_sh -t run_quartus.tcl part1 0
+quartus_sh -t power_vcd.tcl part1 0
 ```
 
 Model checkpoints and the CIFAR-10 data are not committed because they're too large. Retrain with `train_squeeze.py`, then run `prune_finetune.py` for the pruned models.
+
+## Final submission organization
+
+- `Part1_Vanilla`: training notebook, model code, baseline RTL and simulation inputs. Run simulation from `hardware/sim` with `iverilog -g2012 -o compiled -c filelist` then `vvp compiled`.
+- `Part2_Diff_Processing`: self-contained differential RTL, simulation vectors, source frames and `sim/gen_part2.py` (run from `sim`).
+- `Part3_Alphas/alpha1`: pruning and zero-gating experiments, self-contained software and hardware; run `python run_alpha.py` from `hardware` after producing checkpoints in its `software/result`.
+- `Part3_Alphas/alpha2/hardware/asic`: draft Tiny Tapeout port, with its own README and tests.
+- `Part4_docs`: FPGA flow/results and preserved course reference files.
+
+### Still required before submission
+
+Export the executed training notebook to PDF. Add the four team-named PDFs required by `Part4_docs/README.md`. Confirm the required `ECE284_Team_<Teamname>` remote repository name and the instructor's submission-tag instructions before pushing a final tag. Existing measured FPGA results used Quartus 20.1.1; the template requests 19.1.

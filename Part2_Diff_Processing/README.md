@@ -40,3 +40,7 @@ The design must compile with no errors. The hardware Y0 and Y1 to Y3 must match 
 - The pass or cycle counts from your simulation.
 
 Put the accuracy analysis (see `sim/README.md`) in your report in `Part4_docs`.
+
+## Submitted filenames
+
+`sim/weight.txt` contains the center-tap weight matrix. Inputs are `x0_hi.txt`, `x0_lo.txt` and `dx1.txt` through `dx3.txt`; expected outputs are `y0.txt` and `y1_recon.txt` through `y3_recon.txt`. Full-precision references are `y0_ref.txt` through `y3_ref.txt`. Source frames are in `sim/frames`. Run `gen_part2.py` from `sim` to regenerate vectors and print accuracy analysis.
