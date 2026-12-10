@@ -1,5 +1,5 @@
 # Part 1 Step 5: map corelet.v onto Cyclone IV GX EP4CGX150DF31I7AD (course spec: Quartus Prime 19.1).
-# NOTE: the results in post-synth-results.md were produced with Quartus Prime 20.1.1 Lite, not 19.1.
+# NOTE: the results in post-synth-results.md were produced with Quartus Prime 19.1.0 Lite.
 # Runs synthesis, place & route, timing analysis (slow corner) and power analysis (20% input toggle rate),
 # then prints Fmax and power.
 #

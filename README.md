@@ -11,13 +11,13 @@ A 4-bit quantized VGG16 runs one layer on an 8x8 weight-stationary systolic arra
 | Accuracy (4-bit weights and activations, CIFAR-10) | 92.70%, with `features[27]` squeezed to 8 in / 8 out channels and no BatchNorm |
 | psum_recovered vs the next layer's input | max error 3.6e-7 |
 | Part 1 RTL | 0 mismatches, 1,993 cycles per layer |
-| Fmax, slow corner (Slow 1200mV 100C) | 113.01 MHz baseline PEs, 105.59 MHz zero-gating PEs (target 100 MHz) |
-| Power, 20% toggle rate | 314.50 mW baseline, 335.69 mW zero-gating |
-| Power, switching activity from simulation | 244.71 mW baseline, 260.25 mW zero-gating |
+| Fmax, slow corner (Slow 1200mV 100C) | 114.84 MHz baseline PEs, 106.11 MHz zero-gating PEs (target 100 MHz) |
+| Power, 20% toggle rate | 313.89 mW baseline, 338.93 mW zero-gating |
+| Power, switching activity from simulation | 247.49 mW baseline, 262.04 mW zero-gating |
 | +alpha (4 kij + 50% pruning) | 92.65% accuracy, −40% cycles, −42% energy per layer |
 | Part 2 (differential frames) | 5 passes instead of 8, 4,250 vs 6,800 cycles (−37%). Unsigned 8-bit frames (X0 nibbles zero-extended, ΔX = sat4(Xi − X0)): all ΔX lie in [−7, 7], so 0% saturation and Y1–Y3 equal the full-precision W×Xi exactly. 0 errors on 2,048 checked vectors |
 
-Quartus Prime 20.1.1 Lite, device EP4CGX150DF31I7AD. Full Quartus numbers are in [`Part4_docs/fpga/post-synth-results.md`](Part4_docs/fpga/post-synth-results.md).
+Quartus Prime 19.1 Lite, device EP4CGX150DF31I7AD. Full Quartus numbers are in [`Part4_docs/fpga/post-synth-results.md`](Part4_docs/fpga/post-synth-results.md).
 
 ## Our +alpha
 
@@ -92,4 +92,4 @@ Model checkpoints and the CIFAR-10 data are not committed because they're too la
 
 ### Still required before submission
 
-Export the executed training notebook to PDF. Add the four team-named PDFs required by `Part4_docs/README.md`. Confirm the required `ECE284_Team_<Teamname>` remote repository name and the instructor's submission-tag instructions before pushing a final tag. Existing measured FPGA results used Quartus 20.1.1; the template requests 19.1.
+Export the executed training notebook to PDF. Add the four team-named PDFs required by `Part4_docs/README.md`. Confirm the required `ECE284_Team_<Teamname>` remote repository name and the instructor's submission-tag instructions before pushing a final tag. Measured FPGA results use Quartus 19.1.0 Lite, the version the template requests.

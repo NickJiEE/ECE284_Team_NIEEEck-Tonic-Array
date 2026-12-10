@@ -1,6 +1,6 @@
 # Step 5: mapping corelet onto Cyclone IV GX (EP4CGX150DF31I7AD)
 
-Run on any machine with Quartus Prime 20.1 (Lite is enough; Quartus does not run on macOS):
+Run on any machine with Quartus Prime 19.1 (Lite is enough; Quartus does not run on macOS):
 
 ```
 cd project/fpga
@@ -85,7 +85,7 @@ The four `corelet_part1_zg*win_top.vcd` files are committed in `project/fpga/pow
 `Brendon` and pull. Step 1 is only needed to regenerate them, for example after changing the RTL,
 testbench or test vectors.
 
-### 3. Run the power analyzer (Quartus 20.1, from `project/fpga`)
+### 3. Run the power analyzer (Quartus 19.1, from `project/fpga`)
 
 ```
 quartus_sh -t power_vcd.tcl part1 1 win        # dense, zero-gating
@@ -103,14 +103,19 @@ Energy (uJ) = total power (mW) x cycles x 10 ns / 1000, at 100 MHz.
 
 | PEs | Layer | Stream | Cycles | VCD power (mW) | Energy (uJ) |
 |---|---|---|---|---|---|
-| Baseline | Dense | full | 1993 | 244.71 | 4.88 |
-| Baseline | Dense | windowed | 1453 | to measure | to measure |
-| Baseline | Pruned | full | 1193 | 237.60 | 2.83 |
-| Baseline | Pruned | windowed | 893 | to measure | to measure |
-| Zero-gating | Dense | full | 1993 | 260.25 | 5.19 |
-| Zero-gating | Dense | windowed | 1453 | to measure | to measure |
-| Zero-gating | Pruned | full | 1193 | 252.23 | 3.01 |
-| Zero-gating | Pruned | windowed | 893 | to measure | to measure |
+| Baseline | Dense | full | 1993 | 247.49 | 4.93 |
+| Baseline | Dense | windowed | 1453 | 233.19 | 3.39 |
+| Baseline | Pruned | full | 1193 | 240.56 | 2.87 |
+| Baseline | Pruned | windowed | 893 | 227.07 | 2.03 |
+| Zero-gating | Dense | full | 1993 | 262.04 | 5.22 |
+| Zero-gating | Dense | windowed | 1453 | 251.35 | 3.65 |
+| Zero-gating | Pruned | full | 1193 | 254.13 | 3.03 |
+| Zero-gating | Pruned | windowed | 893 | 243.82 | 2.18 |
+
+Windowed runs matched fewer signals (about 15%) than full-stream runs (about 25%), so treat their energy as rough.
+
+If Quartus crashes with `realloc(): invalid pointer` in a container, preload a udev stub, for example
+`LD_PRELOAD=/opt/udev-stub/libudev.so.1 quartus_sh ...` on the Coder workspace.
 
 ### Cautions
 

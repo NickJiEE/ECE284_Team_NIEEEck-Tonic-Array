@@ -1,11 +1,11 @@
-Fitter Status : Successful - Sun Nov 22 10:26:59 2026
-Quartus Prime Version : 20.1.1 Build 720 11/11/2020 SJ Lite Edition
+Fitter Status : Successful - Thu Dec 10 23:11:14 2026
+Quartus Prime Version : 19.1.0 Build 670 09/22/2019 SJ Lite Edition
 Revision Name : corelet_part1_zg0
 Top-level Entity Name : corelet
 Family : Cyclone IV GX
 Device : EP4CGX150DF31I7AD
 Timing Models : Final
-Total logic elements : 16,796 / 149,760 ( 11 % )
+Total logic elements : 16,797 / 149,760 ( 11 % )
     Total combinational functions : 11,748 / 149,760 ( 8 % )
     Dedicated logic registers : 11,999 / 149,760 ( 8 % )
 Total registers : 11999

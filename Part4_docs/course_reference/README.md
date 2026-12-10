@@ -7,7 +7,7 @@
 | `project/part1/sim` | Stimulus and expected outputs for the dense model (`activation_tile0.txt`, `weight_itile0_otile0_kij*.txt`, `psum.txt`, ...) |
 | `project/part1/sim_alpha` | +alpha: vectors for every pruned model, `results.json` (made by `run_alpha.py`) |
 | `project/part2/verilog`, `sim` | Part 2 RTL (signed/unsigned PE mode, write-path SFU, Y0 SRAM bank) and vectors |
-| `project/fpga` | Quartus 20.1 scripts for Step 5 (`run_quartus.tcl`, see its README) |
+| `project/fpga` | Quartus 19.1 scripts for Step 5 (`run_quartus.tcl`, see its README) |
 | `project/differential_input_batch` | Provided frames X0-X3 (updated unsigned 8-bit files) |
 
 ## Results

@@ -1,12 +1,12 @@
-Power Analyzer Status : Successful - Sun Nov 22 10:16:28 2026
-Quartus Prime Version : 20.1.1 Build 720 11/11/2020 SJ Lite Edition
+Power Analyzer Status : Successful - Thu Dec 10 23:16:28 2026
+Quartus Prime Version : 19.1.0 Build 670 09/22/2019 SJ Lite Edition
 Revision Name : corelet_part1_zg1
 Top-level Entity Name : corelet
 Family : Cyclone IV GX
 Device : EP4CGX150DF31I7AD
 Power Models : Final
-Total Thermal Power Dissipation : 335.69 mW
-Core Dynamic Thermal Power Dissipation : 205.79 mW
-Core Static Thermal Power Dissipation : 119.67 mW
-I/O Thermal Power Dissipation : 10.24 mW
+Total Thermal Power Dissipation : 338.93 mW
+Core Dynamic Thermal Power Dissipation : 208.71 mW
+Core Static Thermal Power Dissipation : 119.68 mW
+I/O Thermal Power Dissipation : 10.54 mW
 Power Estimation Confidence : Low: user provided insufficient toggle rate data
