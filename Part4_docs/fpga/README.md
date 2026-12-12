@@ -134,3 +134,13 @@ If Quartus crashes with `realloc(): invalid pointer` in a container, preload a u
 - **Reports get overwritten.** Each power run replaces `output_files/<proj>.pow.rpt` and `.pow.summary`
   (a copy goes to `power_vcd/<name>.pow.rpt`), and recompiling replaces the other reports. The saved
   `.pow20.*` files hold the 20% toggle results. Check `git status` and commit only what you mean to keep.
+
+## Filling the course FPGA table
+
+The template table (`Part4_docs/fpga_report_table_example.png`) needs Fmax, switching activity (20%), PVT (ss-1.2V-100C), thermal dynamic power, logic elements, registers, total operations, GOPs/s and TOPs/W. Take Fmax from the slow 1200mV 100C line and the counts from the fit summary (`print_summary.tcl`). Use "Core Dynamic Thermal Power Dissipation" from `output_files/*.pow20.summary` as the dynamic power. Then:
+
+- Total operations = 8 x 8 MACs x 2 = 128 per cycle
+- GOPs/s = 128 x Fmax (MHz) / 1000
+- TOPs/W = GOPs/s / dynamic power (mW)
+
+Filled-in values for every run are in `post-synth-results.md`. Course-format images of the table are `Part4_docs/fpga_table_zero_gating.png` (submitted design) and `fpga_table_vanilla.png` (baseline PEs).

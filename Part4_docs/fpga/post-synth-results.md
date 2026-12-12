@@ -21,6 +21,22 @@ Runs (`quartus_sh -t run_quartus.tcl <part> <zero_gate>`):
 | part1 zg0 | 114.84 MHz | 313.89 mW |
 | part2 zg1 | 106.27 MHz | 343.11 mW |
 
+## Required course table (Part4_docs/README.md format)
+
+Thermal dynamic power = Quartus "Core Dynamic Thermal Power Dissipation" at 20% input toggle (static power and I/O excluded, as in the template example). Total operations = 8 x 8 MACs x 2 = 128 per cycle. GOPs/s = 128 x Fmax. TOPs/W = GOPs/s / dynamic power in mW.
+
+| Parameter | part1 zg1 (submitted) | part1 zg0 (baseline) | part2 zg1 |
+|---|---|---|---|
+| Fmax | 106.11 MHz | 114.84 MHz | 106.27 MHz |
+| Switching activity | 20% | 20% | 20% |
+| PVT | ss-1.2V-100C | ss-1.2V-100C | ss-1.2V-100C |
+| Thermal dynamic power | 208.71 mW | 184.02 mW | 212.85 mW |
+| Total logic elements | 17,531 | 16,797 | 18,073 |
+| Total registers | 12,063 | 11,999 | 12,063 |
+| Total operations | 8x8x2 = 128 | 8x8x2 = 128 | 8x8x2 = 128 |
+| GOPs/s | 13.58 | 14.70 | 13.60 |
+| TOPs/W | 0.0651 | 0.0799 | 0.0639 |
+
 ## Resources
 
 | Resource | part1 zg1 | part1 zg0 | part2 zg1 | Available |

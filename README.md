@@ -10,18 +10,19 @@ A 4-bit quantized VGG16 runs one layer on an 8x8 weight-stationary systolic arra
 |---|---|
 | Accuracy (4-bit weights and activations, CIFAR-10) | 92.70%, with `features[27]` squeezed to 8 in / 8 out channels and no BatchNorm |
 | psum_recovered vs the next layer's input | max error 3.6e-7 |
-| Part 1 RTL | 0 mismatches, 1,993 cycles per layer |
+| Part 1 RTL | 0 mismatches; 1,993 cycles per layer with the full 36-vector stream (`-DWINDOW=0`), 1,453 with the default activation windowing |
 | Fmax, slow corner (Slow 1200mV 100C) | 114.84 MHz baseline PEs, 106.11 MHz zero-gating PEs (target 100 MHz) |
 | Power, 20% toggle rate | 313.89 mW baseline, 338.93 mW zero-gating |
+| Throughput and efficiency (course table: 128 ops/cycle x Fmax; dynamic power at 20%) | 13.58 GOPs/s and 0.0651 TOPs/W zero-gating; 14.70 GOPs/s and 0.0799 TOPs/W baseline |
 | Power, switching activity from simulation | 247.49 mW baseline, 262.04 mW zero-gating |
-| +alpha (4 kij + 50% pruning) | 92.65% accuracy, −40% cycles, −42% energy per layer |
+| +alpha (4 kij + 50% pruning, plus windowing) | 92.65% accuracy; pruning alone −40% cycles (1,193), pruning + windowing −55.2% (893) |
 | Part 2 (differential frames) | 5 passes instead of 8, 4,250 vs 6,800 cycles (−37%). Unsigned 8-bit frames (X0 nibbles zero-extended, ΔX = sat4(Xi − X0)): all ΔX lie in [−7, 7], so 0% saturation and Y1–Y3 equal the full-precision W×Xi exactly. 0 errors on 2,048 checked vectors |
 
-Quartus Prime 19.1 Lite, device EP4CGX150DF31I7AD. Full Quartus numbers are in [`Part4_docs/fpga/post-synth-results.md`](Part4_docs/fpga/post-synth-results.md).
+Quartus Prime 19.1 Lite, device EP4CGX150DF31I7AD. Full Quartus numbers and the required course table (GOPs/s, TOPs/W) are in [`Part4_docs/fpga/post-synth-results.md`](Part4_docs/fpga/post-synth-results.md).
 
 ## Our +alpha
 
-We cut wasted work at two levels and measured both.
+We cut wasted work at three levels and measured all three. Activation windowing (testbench addressing only, `WINDOW=1` by default) streams 16 of the 36 vectors per pass, taking a pass from 184 to 124 cycles with bit-identical outputs: 1,993 → 1,453 dense and 1,193 → 893 pruned.
 
 - **Pruning with pass skipping (the gain).** Each kernel position (kij) is one 184-cycle pass, of which only 36 cycles compute. `prune_finetune.py` zeroes whole kernel positions plus 50% of the remaining weights and fine-tunes. The testbench skips any kij whose 8x8 weight tile is all zero (`kij_active.txt`), saving 200 cycles each. At 4 pruned positions: 40% fewer cycles and 42% less energy per layer, at 92.65% accuracy. Three fine-tuning seeds give 92.51-92.58% (mean of the last 10 epochs) versus 92.61% for the same 40-epoch fine-tuning without pruning, so the cost is about 0.1%, within epoch-to-epoch noise (about ±0.1%). Reported accuracies are the best test-set epoch (no separate validation split), which flatters every configuration by about 0.1%.
 - **Zero-gating PE (built and measured, an ASIC technique).** With `ZERO_GATE=1`, a zero activation sends only a 1-bit flag east, and a zero weight isolates the multiplier. The psum passes straight through. This cuts multiplier switching by 31% in simulation. On the FPGA, though, it costs about 6% more power and 7% Fmax, because a 4-bit multiplier is tiny there and registers can't be clock-gated.
