@@ -90,7 +90,3 @@ Model checkpoints and the CIFAR-10 data are not committed because they're too la
 - `Part3_Alphas/alpha1`: pruning and zero-gating experiments, self-contained software and hardware; run `python run_alpha.py` from `hardware` after producing checkpoints in its `software/result`.
 - `Part3_Alphas/alpha2/hardware/asic`: draft Tiny Tapeout port, with its own README and tests.
 - `Part4_docs`: FPGA flow/results and preserved course reference files.
-
-### Still required before submission
-
-Export the executed training notebook to PDF. Add the four team-named PDFs required by `Part4_docs/README.md`. Confirm the required `ECE284_Team_<Teamname>` remote repository name and the instructor's submission-tag instructions before pushing a final tag. Measured FPGA results use Quartus 19.1.0 Lite, the version the template requests.
