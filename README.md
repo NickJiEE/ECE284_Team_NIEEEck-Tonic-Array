@@ -1,6 +1,6 @@
 # VGG16-Systolic-FPGA
 
-ECE 284 (Fall 2026) project by team **NIEEEck Tonic Array**: Nick Ji, Brendon Cheng, Alan Aquino, Gordon Yang, Mustahsin Zarif.
+ECE 284 (Fall 2026) project by team **NIEEEck Tonic Array**: Nick Ji, Brendon Chang, Alan Aquino, Gordon Yang, Mustahsin Zarif.
 
 A 4-bit quantized VGG16 runs one layer on an 8x8 weight-stationary systolic array written in Verilog. The array is mapped onto a Cyclone IV GX FPGA, and the same array also processes video frames differentially.
 
